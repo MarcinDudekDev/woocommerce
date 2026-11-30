@@ -643,6 +643,18 @@ class FeaturesController {
 				'skip_compatibility_checks'    => true,
 				'default_plugin_compatibility' => FeaturePluginCompatibility::COMPATIBLE,
 			),
+			'webhook_change_tracking'              => array(
+				'name'                         => __( 'Webhook change tracking', 'woocommerce' ),
+				'description'                  => __(
+					'[Performance] Record what each request changed on an order so extensions can skip webhook deliveries that carry no change they need. Only works with high-performance order storage without sync.',
+					'woocommerce'
+				),
+				'enabled_by_default'           => false,
+				'is_experimental'              => true,
+				'disable_ui'                   => false,
+				'skip_compatibility_checks'    => true,
+				'default_plugin_compatibility' => FeaturePluginCompatibility::COMPATIBLE,
+			),
 			'destroy-empty-sessions'               => array(
 				'name'                         => __( 'Clear Customer Sessions When Empty', 'woocommerce' ),
 				'description'                  => __(

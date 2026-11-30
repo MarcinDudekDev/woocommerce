@@ -15,6 +15,7 @@ use Automattic\Jetpack\Constants;
 use Automattic\WooCommerce\Enums\OrderStatus;
 use Automattic\WooCommerce\Enums\ProductStatus;
 use Automattic\WooCommerce\Internal\Webhooks\WebhookCaptureRules;
+use Automattic\WooCommerce\Internal\Webhooks\WebhookChangeRecorder;
 use Automattic\WooCommerce\Internal\Webhooks\WebhookObservers;
 use Automattic\WooCommerce\Internal\Webhooks\WebhookPayloadRedactor;
 use Automattic\WooCommerce\Utilities\NumberUtil;
@@ -160,6 +161,8 @@ class WC_Webhook extends WC_Legacy_Webhook {
 	 * @param mixed $arg First hook argument.
 	 */
 	private function dispatch_delivery( $arg ): void {
+		wc_get_container()->get( WebhookChangeRecorder::class )->note_trigger( $this, $arg );
+
 		if ( ! $this->should_deliver( $arg ) ) {
 			return;
 		}

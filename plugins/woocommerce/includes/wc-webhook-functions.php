@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Automattic\WooCommerce\Internal\Utilities\ActionSchedulerUtil;
 use Automattic\WooCommerce\Internal\Webhooks\WebhookCaptureRules;
+use Automattic\WooCommerce\Internal\Webhooks\WebhookChangeRecorder;
 use Automattic\WooCommerce\Internal\Webhooks\WebhookObservers;
 use Automattic\WooCommerce\Internal\Webhooks\WebhookPayloadRedactor;
 
@@ -24,10 +25,12 @@ function wc_webhook_execute_queue() {
 		return;
 	}
 
-	$now = time();
+	$now      = time();
+	$recorder = wc_get_container()->get( WebhookChangeRecorder::class );
 
 	foreach ( $wc_queued_webhooks as $data ) {
 		$original_arg = $data['original_arg'] ?? $data['arg'];
+		$changes      = 'order' === $data['webhook']->get_resource() && is_numeric( $original_arg ) ? $recorder->get_order_changes( (int) $original_arg ) : null;
 
 		/**
 		 * Filters whether a queued webhook delivery is sent. Runs at the end of the request, once per queued
@@ -38,8 +41,10 @@ function wc_webhook_execute_queue() {
 		 * @param bool       $deliver Whether to send the delivery. Default true.
 		 * @param WC_Webhook $webhook The webhook being delivered.
 		 * @param mixed      $arg     The argument the webhook fired with, usually a resource ID.
+		 * @param array|null $changes What this request changed on the order (keys: props, meta, items), when the
+		 *                            webhook_change_tracking feature can tell; null otherwise, and for other resources.
 		 */
-		if ( false === apply_filters( 'woocommerce_webhook_deliver_queued', true, $data['webhook'], $original_arg ) ) {
+		if ( false === apply_filters( 'woocommerce_webhook_deliver_queued', true, $data['webhook'], $original_arg, $changes ) ) {
 			/**
 			 * Fires when the woocommerce_webhook_deliver_queued filter skips a queued delivery.
 			 *
